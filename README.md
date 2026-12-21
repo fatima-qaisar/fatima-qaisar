@@ -1,4 +1,5 @@
-# Hi there 👋 I'm Fatima, a computer science undergraduate at COMSATS, Lahore.
+# Hi there 👋 
+I'm Fatima, a computer science undergraduate at COMSATS, Lahore.
 
 ### Areas of Interest
 - Cybersecurity

@@ -1,43 +1,50 @@
-# Copy into your profile repository as .github/workflows/koi.yml, then embed
-# <img src="koi/koi.gif" width="256" alt="My koi"> in its README.md.
-name: Koi
+
+name: GitHub Activity as a Koi
 
 on:
   schedule:
-    # Just after midnight UTC, so the koi shows the day that just ended.
     - cron: "20 0 * * *"
   workflow_dispatch:
   push:
-    paths: [.github/workflows/koi.yml]
+    paths:
+      - .github/workflows/koi.yml
 
 permissions:
   contents: write
 
-concurrency: koi
+concurrency:
+  group: github-activity-koi
+  cancel-in-progress: false
 
 jobs:
-  koi:
+  draw:
+    name: Draw today's koi
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v7
-      - uses: yalongwastaken/git-koi@v1
+      - name: Check out profile repository
+        uses: actions/checkout@v7
+
+      - name: Draw the koi
+        uses: yalongwastaken/git-koi@v1
         with:
-          body: white
+          body: gold
+          size: 768x256
+          scale: 1
           output-dir: koi
-          # To write a line about today's koi into README.md between
-          # <!-- koi-line:start --> and <!-- koi-line:end --> markers:
-          #   readme-path: README.md
-      - name: Commit the koi if it changed
+
+      - name: Commit updated koi
         shell: bash
         run: |
           git add koi/koi.gif
-          # If you set readme-path above, also stage the README:
-          #   git add koi/koi.gif README.md
+
           if git diff --cached --quiet; then
-            echo "The koi is unchanged; nothing to commit."
+            echo "The koi is unchanged. Nothing to commit."
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet --message "koi: draw the day's koi"
-          git push --quiet
+
+          git commit --quiet -m "chore: update GitHub activity koi"
+          git push
